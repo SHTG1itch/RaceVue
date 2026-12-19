@@ -1,0 +1,5 @@
+# Data sources
+
+Geometry and widths are from [TUMFTM/racetrack-database at e59595d](https://github.com/TUMFTM/racetrack-database/tree/e59595d1f3573b30d1ded6a08984935b957688e0), Chair of Automotive Technology, Technical University of Munich. The source acknowledges Andressa de Paula Suiti for track width extraction. The 25 CSVs were converted to numeric arrays in tracks.js on 18 December 2026. The arrays retain the source coordinates and order. Extract each original four-column table with `points.map(p => p.join(',')).join('\n')` using the corresponding circuits entry. See [LGPL v3](TUM-LICENSE.txt) and [GPL v3](GPL-3.0.txt).
+
+Original centre lines derive from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Approximate venue coordinates were added separately for weather queries. Coordinates identify the circuit area, not the timing beam. Geometry, widths and layouts are historical estimates. Check the exact layout and direction before comparison.
