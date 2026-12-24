@@ -1,0 +1,32 @@
+# RaceVue
+
+Explore an autonomous flying lap on 25 historical circuits or a custom track. RaceVue estimates a racing line and longitudinal controls for a representative Formula 1 or GT3 car. The browser runs the planner locally. This is an open-loop simulation for analysis, unsuitable for driving advice or real vehicle control.
+
+## Run
+
+Open **index.html** in a recent browser. No installation, server, account or API key is needed for manual conditions. Live mode requests current [Open-Meteo](https://open-meteo.com/en/docs) model estimates for the selected venue. Press Live again to refresh. If offline, choose Dry or Wet. The viewer does not poll.
+
+- Select a numbered braking point to inspect the line within the estimated edges. Drag the map to pan. Use Fit to return to the full lap.
+- Click the chart or move the slider to seek. Replay advances by simulated time. Brake position is measured along the predicted line from the first circuit sample. “To min” is the distance to the local speed minimum, not necessarily the geometric apex.
+- Select Monza, Formula 1 and Dry to compare with Piastri's 2024 qualifying lap. This combination uses an effective car fit based on Norris's lap. Live, wet and other configurations use nominal car assumptions.
+- Export the current profile to CSV. Brake and throttle are demand fractions, steering follows the planned curvature implicitly. Zone numbers mark onset samples. Weather timestamp zero denotes a manual scenario.
+
+## Import
+
+Supply a comma-separated closed loop in driving order with 20–20,000 rows, a maximum file size of 2 MB, gaps from 0.05 to 50 m and total length from 0.2 to 30 km. Include the starting point at the end or close to within a typical sample interval. Use local east and north in metres, then right and left half-widths in metres (1.6–60). Supply WGS84 latitude and longitude separately. Rows beginning with # and the following optional header are accepted.
+
+```csv
+x_m,y_m,w_tr_right_m,w_tr_left_m
+```
+
+Files stay in the browser. Custom circuits start dry. Live sends coordinates to Open-Meteo. The planner assumes smooth centre lines sampled close to 5 m. A valid file can still contain incorrect geometry, crossing boundaries or an outdated layout.
+
+## Model
+
+The line search minimizes a discrete bending objective at four scales, projects offsets into estimated widths minus half the car and 0.42 m per side, then scores five offset scales by lap time. This does not guarantee a globally optimal or dynamically trackable trajectory. The periodic speed envelope uses lateral speed limits, power and traction caps, a friction circle, aero drag, downforce, rolling resistance and a backward braking pass. The solver estimates speeds at roughly 5 m intervals and integrates segment times. A significant braking zone requires at least two braking samples, above roughly 4% demand, and over 2.8 m/s speed loss. Nearby applications are merged.
+
+Live weather uses air density from pressure and temperature, along-path wind and a heuristic grip penalty. Precipitation is normalized to a rate using the provider's accumulation interval. Wet mode narrows the search corridor and estimates reduced grip near the dry line. These assumptions are not a measured wet map. Snow, aquaplaning, tyre temperature, banking, bumps, load transfer, traffic and setup-specific limits are not solved.
+
+## Verification
+
+With Node.js 24, run `node --test --test-concurrency=1` from this directory, then `node validation.js`. Tests require no network. The matrix includes both vehicles and both manual surfaces across all venues. See [telemetry results](data/TELEMETRY.md), [track origins and licenses](data/NOTICE.md) and [development plan](DEVELOPMENT.md). Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Review API terms before commercial use.
