@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RaceVue · Lap simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><svg width="41" height="28" viewBox="0 0 41 28" aria-hidden="true"><path d="M0 26 12 2H36L32 10H17L9 26ZM14 26 20 14H29L23 26ZM28 26 34 14H41L35 26Z" fill="currentColor"/></svg>Race<span>Vue</span></div><div class="tag">Lap simulator</div>
+<div class="actions"><button id="import">＋ Import track</button><button id="export">↓ Export CSV</button></div></header>
+<main>
+<section class="filters">
+<label>Circuit<select id="venue"></select></label>
+<label>Vehicle<select id="car"><option value="F1">Formula 1</option><option>GT3</option></select></label>
+<div><div class="label">Surface</div><div class="group" id="modes"><button data-mode="live">● Live</button><button data-mode="dry">Dry</button><button data-mode="wet">Wet</button></div></div>
+<div class="conditions"><div class="label" id="weatherLabel">Conditions</div><div id="weather" role="status"></div></div>
+</section>
+<div id="notice" role="alert" hidden></div>
+<section class="stats">
+<div><span>Predicted lap</span><strong id="time">—</strong></div>
+<div><span>Top speed</span><strong id="top">—</strong></div>
+<div><span>Mean speed</span><strong id="mean">—</strong></div>
+<div><span>Peak braking</span><strong id="peak">—</strong></div>
+<div><span>Line length</span><strong id="length">—</strong></div>
+</section>
+<div class="workspace">
+<div class="map panel">
+<div class="topline"><div><h1 id="title"></h1><div id="location" class="muted"></div></div>
+<div class="group"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div></div>
+<canvas id="circuit" aria-label="Circuit with planned trajectory and numbered brake onsets"></canvas>
+<div class="legend"><span>Racing line</span><span>Braking</span><span>Track edges</span><span id="scale"></span></div>
+</div>
+<aside class="panel">
+<div class="row"><h2>Braking zones</h2><span id="count"></span></div>
+<div class="zone head"><span>ID</span><span>Lap start +</span><span>In → Min</span><span>To min</span></div>
+<div id="zones"></div>
+<div class="hint">Select a zone to inspect the line. Speeds in km/h. Distances in metres.</div>
+</aside>
+</div>
+<section class="panel telemetry">
+<div class="row"><h2>Lap telemetry</h2><div class="controls"><button id="play">▶ Replay</button><select id="rate" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></div></div>
+<div id="readout"></div>
+<canvas id="trace" aria-label="Speed by distance with brake intervals. Click to seek."></canvas>
+<input type="range" id="seek" min="0" value="0" aria-label="Lap sample">
+<div class="row small"><span>Start</span><span id="axis"></span><span>Finish</span></div>
+<div id="comparison"></div>
+</section>
+<details><summary>Model, data sources and limitations</summary>
+<p>Simulation only. Never use these markers as driving instructions. The model uses estimated widths, a flat road, representative car parameters, combined tyre grip, finite power, speed-dependent aero and a periodic speed solver. It compares five lines within a sampled corridor. Steering transients, banking, kerbs, heat, traffic and setup are omitted. Throttle and brake are simulated demand fractions.</p>
+<p id="parameters"></p>
+<p>Live uses <a href="https://open-meteo.com/en/docs">Open-Meteo</a> weather model estimates at venue coordinates, requested when you select a venue or press Live. Temperature, pressure, wind and recent precipitation affect the result. Rain does not measure standing water. Wet mode assumes reduced grip and an estimated slippery dry line. No continuous updates. Custom tracks send coordinates only when Live is requested.</p>
+<p>Historical layouts from <a href="https://github.com/TUMFTM/racetrack-database">TUMFTM</a> (LGPL v3), © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Source geometry may differ from today's track. Dry Monza F1 is fitted to <a href="https://openf1.org/docs/">OpenF1</a> 2024 qualifying data from Norris. Piastri is a same-session comparison. Timing and distance alignment are approximate. No other scenario has telemetry calibration.</p>
+</details>
+<footer>RaceVue &nbsp; / &nbsp; Closed-course simulation only</footer>
+</main>
+<dialog id="upload"><form id="form"><h2>Import a circuit</h2>
+<p>Closed lap CSV, 20–20,000 rows. Use local metres with east as x and north as y, ordered in the direction of travel. The first row marks the start.</p>
+<code>x_m,y_m,w_tr_right_m,w_tr_left_m</code>
+<label>Track file<input type="file" id="file" accept=".csv,.txt" required></label>
+<label>Latitude<input type="number" id="lat" min="-90" max="90" step="any" required></label>
+<label>Longitude<input type="number" id="lon" min="-180" max="180" step="any" required></label>
+<p id="error" role="alert"></p><div class="row"><button type="button" id="cancel">Cancel</button><button type="submit">Load track</button></div></form></dialog>
+<script src="data/tracks.js"></script>
+<script src="geometry.js"></script>
+<script src="dynamics.js"></script>
+<script src="weather.js"></script>
+<script src="planner.js"></script>
+<script src="data/monza.js"></script>
+<script src="telemetry.js"></script>
+<script src="view.js"></script>
+</body></html>
