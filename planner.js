@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const shift=(a,z)=>({x:a.x+a.nx*z,y:a.y+a.ny*z,offset:z});
-  function line(track,car,wet){
+  function line(track,car,wet,refine=false){
     const n=track.length, pad=car.width/2+0.42;
     const z=new Float64Array(n), x=z.slice(),y=z.slice();
     const lo=track.map(t=>pad-t.right),hi=track.map(t=>t.left-pad);
@@ -9,9 +9,9 @@
     // Projected descent on squared second differences. Coarse stencils first.
     // On wet pavement reserve more of the runoff-side margin at both edges.
     const room=1-0.29*wet;
-    const tension=0.012+0.041*car.mass/1330+0.02*wet;
+    const tension=refine?0.001*car.mass/1000:0.012+0.041*car.mass/1330+0.02*wet;
     for(const stride of [5,3,2,1]){
-      for(let step=0;step<90;step++){
+      for(let step=0;step<(refine && stride===1 ? 240 : 90);step++){
         for(let i=0;i<n;i++){
           x[i]=track[i].x+track[i].nx*z[i];
           y[i]=track[i].y+track[i].ny*z[i];
@@ -52,9 +52,9 @@
     }
     return result.sort((a,b)=>a.s-b.s);
   }
-  function plan(track,car,w=RV.standard){
-    const dry=line(track,car,0);
-    const z=w.wet>0?line(track,car,w.wet):dry;
+  function plan(track,car,w=RV.standard,refine=false){
+    const dry=line(track,car,0,refine);
+    const z=w.wet>0?line(track,car,w.wet,refine):dry;
     let best=null;
     for(const scale of [0,0.55,0.8,0.93,1]){
       const path=track.map((a,i)=>shift(a,z[i]*scale));

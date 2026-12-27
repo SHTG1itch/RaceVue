@@ -19,11 +19,13 @@
     const brake=Math.min(axial,c.brake);
     return {drive,brake,resistance,limit,ay};
   }
-  function envelope(path,c,w=standard,quality=null) {
+  function envelope(path,c,w=standard,quality=null,coast=null,brakeCaps=null) {
     const {samples:p,length}=RV.pathMetrics(path), n=p.length;
     for(let i=0;i<n;i++){
       const t=p[i];
       t.quality=quality?.[i]??1;
+      t.coast=Boolean(coast?.[i]);
+      t.brakeCap=brakeCaps?.[i]??c.brake;
       t.head=-(w.windX*t.tx+w.windY*t.ty);
       let lo=0,hi=c.top;
       for(let j=0;j<17;j++){
@@ -35,8 +37,11 @@
     }
     // Edge-midpoint quadrature. Enforce both bounds on v², including last -> first.
     function edge(a,b,u,v) {
-      return forces(c,w,Math.sqrt((u*u+v*v)/2),
+      const f=forces(c,w,Math.sqrt((u*u+v*v)/2),
         (a.curvature+b.curvature)/2,(a.head+b.head)/2,(a.quality+b.quality)/2);
+      if(a.coast) f.brake=0;
+      else if(brakeCaps) f.brake=Math.min(a.brakeCap,Math.sqrt(Math.max(0,f.limit*f.limit-f.ay*f.ay)));
+      return f;
     }
     let pass=0;
     for(;pass<20;pass++){
@@ -70,8 +75,8 @@
       a.ax=(b.v*b.v-a.v*a.v)/(2*a.ds);
       const request=a.ax+f.resistance;
       a.throttle=RV.clamp(request/Math.max(0.001,f.drive),0,1);
-      a.brake=RV.clamp(-request/Math.max(0.001,f.brake),0,1);
-      a.brakeForce=Math.max(0,-request)*c.mass;
+      a.brake=a.coast?0:RV.clamp(-request/Math.max(0.001,f.brake),0,1);
+      a.brakeForce=a.coast?0:Math.max(0,-request)*c.mass;
       a.utilization=Math.hypot(request,f.ay)/f.limit;
       if(!Number.isFinite(time) || a.v<1 || request>f.drive+0.02 || -request>f.brake+0.02)
         throw Error('Infeasible speed profile');
