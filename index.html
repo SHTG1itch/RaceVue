@@ -12,7 +12,7 @@
 <main>
 <section class="filters">
 <label>Circuit<select id="venue"></select></label>
-<label>Vehicle<select id="car"><option value="F1">Formula 1</option><option>GT3</option></select></label>
+<label>Vehicle<select id="car"><option value="F1">Formula 1</option><option>GT3</option><option value="F2">Formula 2</option><option value="F3">Formula 3</option><option value="Hypercar">WEC Hypercar</option><option>GT4</option></select></label>
 <div><div class="label">Surface</div><div class="group" id="modes"><button data-mode="live">● Live</button><button data-mode="dry">Dry</button><button data-mode="wet">Wet</button></div></div>
 <div class="conditions"><div class="label" id="weatherLabel">Conditions</div><div id="weather" role="status"></div></div>
 </section>
@@ -45,12 +45,16 @@
 <input type="range" id="seek" min="0" value="0" aria-label="Lap sample">
 <div class="row small"><span>Start</span><span id="axis"></span><span>Finish</span></div>
 <div id="comparison"></div>
+<div class="row reference"><span id="source"></span><div class="controls"><button id="clearLap" hidden>Clear lap</button><button id="addLap">＋ Fit driver lap</button></div></div>
+<input type="file" id="lapFile" accept=".csv,.txt" hidden>
+<div class="muted" id="lapHelp">Import one locally recorded lap as time_s,speed_kmh,brake. Start at 0 s, use brake fractions from 0 to 1. Changing conditions clears the fit.</div>
+<div id="lapError" role="alert"></div>
 </section>
 <details><summary>Model, data sources and limitations</summary>
 <p>Simulation only. Never use these markers as driving instructions. The model uses estimated widths, a flat road, representative car parameters, combined tyre grip, finite power, speed-dependent aero and a periodic speed solver. It compares five lines within a sampled corridor. Steering transients, banking, kerbs, heat, traffic and setup are omitted. Throttle and brake are simulated demand fractions.</p>
 <p id="parameters"></p>
 <p>Live uses <a href="https://open-meteo.com/en/docs">Open-Meteo</a> weather model estimates at venue coordinates, requested when you select a venue or press Live. Temperature, pressure, wind and recent precipitation affect the result. Rain does not measure standing water. Wet mode assumes reduced grip and an estimated slippery dry line. No continuous updates. Custom tracks send coordinates only when Live is requested.</p>
-<p>Historical layouts from <a href="https://github.com/TUMFTM/racetrack-database">TUMFTM</a> (LGPL v3), © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Source geometry may differ from today's track. Dry Monza F1 is fitted to <a href="https://openf1.org/docs/">OpenF1</a> 2024 qualifying data from Norris. Piastri is a same-session comparison. Timing and distance alignment are approximate. No other scenario has telemetry calibration.</p>
+<p>Historical layouts from <a href="https://github.com/TUMFTM/racetrack-database">TUMFTM</a> (LGPL v3), © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Layouts may differ from today's track. Choose Formula 1 and Dry at Monza, Silverstone, Spielberg, Spa or Interlagos, or Wet at Spa or Interlagos, to see an <a href="https://openf1.org/docs/">OpenF1</a> comparison. Wet references use intermediates. GT3 Dry comparisons at Spa, Bahrain and Interlagos use FIA WEC LMGT3 lap timing and speed traps only. No GT3 brake-channel validation is implied. Other classes are estimates.</p>
 </details>
 <footer>RaceVue &nbsp; / &nbsp; Closed-course simulation only</footer>
 </main>
@@ -68,5 +72,9 @@
 <script src="planner.js"></script>
 <script src="data/monza.js"></script>
 <script src="telemetry.js"></script>
+<script src="data/sessions.js"></script>
+<script src="data/endurance.js"></script>
+<script src="coach.js"></script>
+<script src="vehicles.js"></script>
 <script src="view.js"></script>
 </body></html>

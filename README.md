@@ -1,6 +1,6 @@
 # RaceVue
 
-Explore an autonomous flying lap on 25 historical circuits or a custom track. RaceVue estimates a racing line and longitudinal controls for a representative Formula 1 or GT3 car. The browser runs the planner locally. This is an open-loop simulation for analysis, unsuitable for driving advice or real vehicle control.
+Explore an autonomous flying lap on 25 historical circuits or a custom track. RaceVue estimates a racing line and longitudinal controls for Formula 1, Formula 2, Formula 3, WEC Hypercar, GT3 and GT4. The browser runs the planner locally. This is an open-loop simulation for analysis, unsuitable for driving advice or real vehicle control.
 
 ## Run
 
@@ -8,7 +8,9 @@ Open **index.html** in a recent browser. No installation, server, account or API
 
 - Select a numbered braking point to inspect the line within the estimated edges. Drag the map to pan. Use Fit to return to the full lap.
 - Click the chart or move the slider to seek. Replay advances by simulated time. Brake position is measured along the predicted line from the first circuit sample. “To min” is the distance to the local speed minimum, not necessarily the geometric apex.
-- Select Monza, Formula 1 and Dry to compare with Piastri's 2024 qualifying lap. This combination uses an effective car fit based on Norris's lap. Live, wet and other configurations use nominal car assumptions.
+- Choose Formula 1 and Dry at Monza, Silverstone, Spielberg, Spa or Interlagos. Try Wet at Spa or Interlagos for real intermediate-tyre comparisons. The blue trace and ticks show observed speed and braking. Every red segment is simulated.
+- Choose GT3 and Dry at Spa, Sakhir or Interlagos to see real LMGT3 timing and speed-trap comparisons. These summaries contain no pedal traces. Live estimates interpolate available dry and wet F1 settings using estimated wetness. Where only a dry profile is available, wet grip is estimated.
+- Use Fit driver lap for a [local logger CSV](VEHICLES.md). A local fit uses your lap both for calibration and comparison. Clear lap restores the original scenario.
 - Export the current profile to CSV. Brake and throttle are demand fractions, steering follows the planned curvature implicitly. Zone numbers mark onset samples. Weather timestamp zero denotes a manual scenario.
 
 ## Import
@@ -29,4 +31,4 @@ Live weather uses air density from pressure and temperature, along-path wind and
 
 ## Verification
 
-With Node.js 24, run `node --test --test-concurrency=1` from this directory, then `node validation.js`. Tests require no network. The matrix includes both vehicles and both manual surfaces across all venues. See [telemetry results](data/TELEMETRY.md), [track origins and licenses](data/NOTICE.md) and [development plan](DEVELOPMENT.md). Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Review API terms before commercial use.
+With Node.js 24, run `node --test --test-concurrency=1`, then `node benchmark.js --fit` to verify all parameter searches. The earlier `node validation.js` reproduces only the original Monza baseline. Tests run offline. The matrix spans 300 scenarios across all six vehicles, all 25 venues and two manual surfaces. See [benchmark results](ACCURACY.md), [data sources](data/SESSIONS.md), [track origins and licenses](data/NOTICE.md) and [initial plan](DEVELOPMENT.md). Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Review API terms before commercial use.

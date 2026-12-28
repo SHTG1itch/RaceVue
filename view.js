@@ -4,7 +4,7 @@
   const km=v=>Math.round(3.6*v), round=Math.round;
   const stamp=t=>Math.floor(t/60)+':'+(t%60).toFixed(3).padStart(6,'0');
   let track,lap,car,mode='live',surface,ref,venue,generation=0,zoom=1,cx,cy,scale;
-  let current=0,selected=-1,playing=false,clock=0,last=0,frame=0,drag,markers=[];
+  let current=0,selected=-1,playing=false,clock=0,last=0,frame=0,drag,markers=[],observed=[];
   const lime='#c0f75a',red='#ff725f',blue='#79caff';
   for(const [key,t] of Object.entries(circuits).sort((a,b)=>a[1].name.localeCompare(b[1].name)))
     $('venue').add(new Option(t.name+' · '+t.country,key));
@@ -107,6 +107,8 @@
       g.strokeStyle=blue;g.lineWidth=1.4;g.beginPath();
       for(const b of ref.points) g.lineTo(b.f*w,y(b.v));
       g.stroke();
+      g.fillStyle=blue;
+      for(const f of observed) g.fillRect(f*w-1.5,h-14,3,8);
     }
     g.beginPath();g.strokeStyle=lime;g.lineWidth=2;
     for(const a of p) g.lineTo(x(a.s),y(a.v));
@@ -166,17 +168,34 @@
     cx=drag.cx-(e.clientX-drag.x)/scale;cy=drag.cy+(e.clientY-drag.y)/scale;draw();
   };
   $('circuit').onlostpointercapture=()=>{drag=null};
-  function render(){
-    const fitted=mode==='dry' && $('venue').value==='Monza' && $('car').value==='F1';
-    car={...RV.cars[$('car').value]};
-    if(fitted){car.mu*=1.2;car.power*=1.03;car.brake=24}
-    lap=RV.plan(track,car,surface);
-    ref=fitted?RV.compare(lap,references[1]):null;
-    text('comparison',ref?'Blue trace · Piastri #81, Monza 2024 qualifying. Norris fit vs Piastri: '+
-      (ref.time>0?'+':'')+ref.time.toFixed(2)+' s · '+ref.speedMAE.toFixed(1)+' km/h mean speed error · '+
-      ref.brakeMAE.toFixed(1)+' m mean onset error · '+ref.matched+'/'+ref.observed+' matched · '+ref.extra+' extra applications.':
-      'Uncalibrated prediction. Select Monza, Formula 1 and Dry for the 2024 driver comparison.');
-    text('parameters',(fitted?'Monza fit':'Nominal car')+' · '+car.mass+' kg · '+round(car.power/1000)+
+  function render(upload=null){
+    stop();
+    const s=RV.scenario($('venue').value,$('car').value,mode,surface);
+    const fit=upload?RV.localFit(track,s.car,surface,upload):null;
+    car=fit?.car??s.car;
+    lap=fit?.lap??RV.predict(track,car,surface,s.train);
+    const check=upload??s.check;
+    ref=check?RV.compare(lap,check):null;
+    observed=check?RV.align(check).events:[];
+    const label=fit?'Local fit · same lap used for comparison':s.label;
+    text('source',label);
+    $('clearLap').hidden=!upload;
+    $('addLap').disabled=false;
+    text('lapError','');
+    const signed=x=>(x>0?'+':'')+x.toFixed(2);
+    if(ref){
+      const who=upload?'Imported lap':('OpenF1 · #'+check.driver+' · '+check.start.slice(0,10)+' · '+(check.tyre??'dry'));
+      text('comparison',who+' · Blue speed trace and brake onsets · '+signed(ref.time)+' s · '+
+        ref.speedMAE.toFixed(1)+' km/h mean absolute speed error · '+
+        (ref.brakeMAE===null?'No matched onsets':ref.brakeMAE.toFixed(1)+' m mean absolute onset error')+
+        ' · '+ref.matched+'/'+ref.observed+' matched · '+ref.extra+' extra applications.');
+    }else if(s.gt){
+      const r=s.gt.at(-1);
+      text('comparison','2024 LMGT3 Hyperpole · '+r.driver+' #'+r.number+' · '+stamp(r.time)+
+        ' · predicted lap difference '+signed(lap.time-r.time)+' s · session speed trap '+r.trap+
+        ' km/h. Timing only, no pedal trace.');
+    }else text('comparison','No recorded comparison for this selection. Try Formula 1 at Spa in Wet or Dry, or GT3 at Bahrain in Dry.');
+    text('parameters',label+' · '+car.mass+' kg · '+round(car.power/1000)+
       ' kW at wheels · μ '+car.mu.toFixed(2)+' · effective grip factor '+surface.grip.toFixed(2)+
       ' · drag area '+car.drag+' m² · downforce area '+car.lift+' m².');
     const stat=(id,n,unit)=>$(id).innerHTML=n+' <small>'+unit+'</small>';
@@ -201,7 +220,9 @@
   }
   function clear(){
     stop();lap=null;ref=null;
-    for(const id of ['export','seek','play']) $(id).disabled=true;
+    for(const id of ['export','seek','play','addLap']) $(id).disabled=true;
+    $('clearLap').hidden=true;
+    text('source','');text('lapError','');
     for(const id of ['time','top','mean','length','peak','count']) text(id,'—');
     for(const id of ['comparison','readout','zones','parameters','axis']) text(id,'');
     canvas('trace');canvas('circuit');
@@ -242,6 +263,18 @@
   $('car').onchange=()=>load(mode);
   for(const b of $('modes').children) b.onclick=()=>load(b.dataset.mode);
   $('import').onclick=()=>$('upload').showModal();
+  $('addLap').onclick=()=>$('lapFile').click();
+  $('clearLap').onclick=()=>render();
+  $('lapFile').onchange=async e=>{
+    const f=e.target.files[0],id=generation;
+    if(!f || !lap) return;
+    try{
+      if(f.size>2e6) throw Error('Telemetry exceeds 2 MB');
+      const csv=await f.text();
+      if(id===generation && lap) render(RV.driverCSV(csv,track));
+    }catch(err){text('lapError',err.message)}
+    finally{e.target.value=''}
+  };
   $('cancel').onclick=()=>$('upload').close();
   $('form').onsubmit=async e=>{
     e.preventDefault();
