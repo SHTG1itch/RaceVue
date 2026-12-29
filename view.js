@@ -173,15 +173,19 @@
     const s=RV.scenario($('venue').value,$('car').value,mode,surface);
     const fit=upload?RV.localFit(track,s.car,surface,upload):null;
     car=fit?.car??s.car;
-    lap=fit?.lap??RV.predict(track,car,surface,s.train);
+    const field=s.train.length?fieldLaps[s.train[0].session??9586]:null;
+    lap=fit?.lap??RV.refine(track,car,surface,s.train,field);
     const check=upload??s.check;
     ref=check?RV.compare(lap,check):null;
     observed=check?RV.align(check).events:[];
-    const label=fit?'Local fit · same lap used for comparison':s.label;
+    const label=fit?'Local fit · same lap used for comparison':field?
+      s.label+' · '+(s.train.length+field.length)+' reference drivers':s.label;
     text('source',label);
     $('clearLap').hidden=!upload;
     $('addLap').disabled=false;
     text('lapError','');
+    text('precision',ref?ref.deltas.filter(d=>Math.abs(d)<=25).length+'/'+ref.observed+
+      ' onsets within 25 m · Matches use a 100 m window, one prediction per recorded onset.':'');
     const signed=x=>(x>0?'+':'')+x.toFixed(2);
     if(ref){
       const who=upload?'Imported lap':('OpenF1 · #'+check.driver+' · '+check.start.slice(0,10)+' · '+(check.tyre??'dry'));
@@ -195,7 +199,7 @@
         ' · predicted lap difference '+signed(lap.time-r.time)+' s · session speed trap '+r.trap+
         ' km/h. Timing only, no pedal trace.');
     }else text('comparison','No recorded comparison for this selection. Try Formula 1 at Spa in Wet or Dry, or GT3 at Bahrain in Dry.');
-    text('parameters',label+' · '+car.mass+' kg · '+round(car.power/1000)+
+    text('parameters',label+' · '+car.mass+' kg · '+round(car.power*(lap.powerFraction??1)/1000)+
       ' kW at wheels · μ '+car.mu.toFixed(2)+' · effective grip factor '+surface.grip.toFixed(2)+
       ' · drag area '+car.drag+' m² · downforce area '+car.lift+' m².');
     const stat=(id,n,unit)=>$(id).innerHTML=n+' <small>'+unit+'</small>';
@@ -222,7 +226,7 @@
     stop();lap=null;ref=null;
     for(const id of ['export','seek','play','addLap']) $(id).disabled=true;
     $('clearLap').hidden=true;
-    text('source','');text('lapError','');
+    text('source','');text('lapError','');text('precision','');
     for(const id of ['time','top','mean','length','peak','count']) text(id,'—');
     for(const id of ['comparison','readout','zones','parameters','axis']) text(id,'');
     canvas('trace');canvas('circuit');

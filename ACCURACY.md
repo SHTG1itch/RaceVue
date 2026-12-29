@@ -1,5 +1,7 @@
 # RaceVue accuracy extension
 
+This is the milestone 9 baseline. See [the revised braking report](BRAKING.md) for current results and the shorter delivery calendar.
+
 Run `node benchmark.js` for each before-and-after comparison. Use `node benchmark.js --fit` to repeat the parameter searches. Input laps and the driver splits are in [session notes](data/SESSIONS.md). The earlier [Monza baseline](data/TELEMETRY.md) remains reproducible. Only the new viewer uses the revised planner.
 
 ## F1 on seven comparison laps
