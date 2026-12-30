@@ -304,5 +304,22 @@
   };
   window.addEventListener('resize',draw);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  for(const name of new Set(lapComparison.map(r=>r.venue))) $('studyTrack').add(new Option(name,name));
+  function study(){
+    const selected=$('studyTrack').value;
+    const rows=lapComparison.filter(r=>!selected || r.venue===selected);
+    const sum=f=>rows.reduce((s,r)=>s+f(r),0);
+    text('studyTotals',rows.length+' laps · '+sum(r=>r.observed)+' recorded · Plan '+
+      sum(r=>r.planner[0])+' matched, '+sum(r=>r.planner[1])+' extra · Forecast '+
+      sum(r=>r.forecast[0])+' matched, '+sum(r=>r.forecast[1])+' extra');
+    $('studyRows').replaceChildren();
+    for(const r of rows){
+      const row=$('studyRows').insertRow();
+      const [,driver,lapNo]=r.id.split('-');
+      for(const v of [r.venue+' · '+r.mode,'#'+driver+' / '+lapNo,r.observed,r.planner.join(' / '),r.forecast.join(' / ')])
+        row.insertCell().textContent=v;
+    }
+  }
+  $('studyTrack').onchange=study;study();
   load('live');
 })();

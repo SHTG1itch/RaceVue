@@ -31,6 +31,8 @@ Live weather uses air density from pressure and temperature, along-path wind and
 
 ## Verification
 
+Open **19-lap braking study** below the chart to compare the pre-lap planner with the experimental motion forecast. See [forecast evaluation](FORECAST.md) for the method, per-sample timing and limitations. The default planner has not changed.
+
 Run `node braking.js` for the [current F1 comparison](BRAKING.md). It includes the original seven development laps and a separate check on 19 earlier laps. The viewer reports both 100 m and 25 m counts. The model missed more events on the earlier laps despite reducing false positives. See [additional reference data](data/FIELD.md).
 
 With Node.js 24, run `node --test --test-concurrency=1`, then `node benchmark.js --fit` to verify all parameter searches. The earlier `node validation.js` reproduces only the original Monza baseline. Tests run offline. The matrix spans 300 scenarios across all six vehicles, all 25 venues and two manual surfaces. See [benchmark results](ACCURACY.md), [data sources](data/SESSIONS.md), [track origins and licenses](data/NOTICE.md) and [initial plan](DEVELOPMENT.md). Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Review API terms before commercial use.

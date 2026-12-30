@@ -51,6 +51,15 @@
 <div class="muted" id="lapHelp">Import one locally recorded lap as time_s,speed_kmh,brake. Start at 0 s, use brake fractions from 0 to 1. Changing conditions clears the fit.</div>
 <div id="lapError" role="alert"></div>
 </section>
+<details><summary>19-lap braking study</summary>
+<p>Compare the pre-lap plan with an experimental forecast using speed, throttle, RPM and gear as the lap unfolds. These saved F1 results use one-to-one matches within 100 m. The forecast does not control the simulator.</p>
+<label>Comparison circuit<select id="studyTrack"><option value="">All circuits</option></select></label>
+<p id="studyTotals" role="status"></p>
+<div style="overflow:auto"><table style="width:100%;text-align:left;white-space:nowrap;border-spacing:10px 5px">
+<thead><tr><th>Session</th><th>Driver / lap</th><th>Recorded</th><th>Plan hits / extras</th><th>Forecast hits / extras</th></tr></thead>
+<tbody id="studyRows"></tbody></table></div>
+<p>Same-session reference drivers supplied the circuit profiles. Neither method matched every brief pedal tap. These laps were reviewed during development.</p>
+</details>
 <details><summary>Model, data sources and limitations</summary>
 <p>Simulation only. Never use these markers as driving instructions. The model uses estimated widths, a flat road, representative car parameters, combined tyre grip, finite power, speed-dependent aero and a periodic speed solver. It compares five lines within a sampled corridor. Steering transients, banking, kerbs, heat, traffic and setup are omitted. Throttle and brake are simulated demand fractions.</p>
 <p id="parameters"></p>
@@ -79,5 +88,6 @@
 <script src="vehicles.js"></script>
 <script src="data/fieldLaps.js"></script>
 <script src="refine.js"></script>
+<script src="data/comparison.js"></script>
 <script src="view.js"></script>
 </body></html>
